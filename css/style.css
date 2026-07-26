@@ -251,15 +251,30 @@ body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.6rem 2.4rem;
+  align-items: center;
+  gap: 1rem 2.6rem;
 }
-.donor-names span {
-  font-family: var(--serif);
-  font-size: 1.12rem;
-  font-weight: 500;
-  color: var(--ink-2);
-  opacity: 0.85;
+.donor-names .dl {
+  width: auto;
+  opacity: 0.7;
+  transition: opacity 0.25s;
 }
+.donor-names .dl:hover { opacity: 1; }
+.dl-wide { height: 26px; }
+.dl-mid  { height: 44px; }
+.dl-box  { height: 46px; }
+.dl-tall { height: 58px; }
+.donor-giz {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  opacity: 0.7;
+  transition: opacity 0.25s;
+}
+.donor-giz:hover { opacity: 1; }
 
 /* ---------------- Sections ---------------- */
 .section {
@@ -857,12 +872,14 @@ a.contact-link:hover .cl-icon { animation: iconNudge 0.5s ease; }
 }
 .donor-track {
   display: flex;
-  gap: 2.8rem;
-  padding-right: 2.8rem;
+  align-items: center;
+  gap: 3.2rem;
+  padding-right: 3.2rem;
   width: max-content;
   animation: marquee 30s linear infinite;
 }
 .donor-track span { white-space: nowrap; }
+.donor-track .dl, .donor-track .donor-giz { flex: 0 0 auto; }
 .donor-names.marquee:hover .donor-track { animation-play-state: paused; }
 @keyframes marquee {
   from { transform: translateX(0); }
