@@ -83,11 +83,6 @@ let GALLERY = {}; // slug -> [filenames]
 /* ---------------- render project cards ---------------- */
 const grid = document.getElementById("projectGrid");
 
-function shotLabel(slug) {
-  const n = (GALLERY[slug] || []).length;
-  return n === 0 ? "Screenshots soon" : n === 1 ? "1 screenshot" : n + " screenshots";
-}
-
 function renderCards() {
   grid.innerHTML = "";
   PROJECTS.forEach((p, i) => {
@@ -105,11 +100,8 @@ function renderCards() {
       <p class="pc-client">${p.client}</p>
       <p class="pc-desc">${p.desc}</p>
       <div class="pc-foot">
-        <span data-count="${p.slug}">${shotLabel(p.slug)}</span>
-        <span class="pc-cta">
-          ${p.live ? `<a class="pc-live" href="${p.live}" target="_blank" rel="noopener">View system ↗</a>` : ""}
-          <span class="pc-view">Gallery →</span>
-        </span>
+        ${p.live ? `<a class="pc-live" href="${p.live}" target="_blank" rel="noopener">View system ↗</a>` : "<span></span>"}
+        <span class="pc-view">Gallery →</span>
       </div>`;
     card.addEventListener("click", e => {
       if (e.target.closest(".pc-live")) return; // let the live link navigate
@@ -127,12 +119,7 @@ function renderCards() {
 fetch("gallery/gallery.json")
   .then(r => (r.ok ? r.json() : {}))
   .catch(() => ({}))
-  .then(data => {
-    GALLERY = data || {};
-    document.querySelectorAll("[data-count]").forEach(el => {
-      el.textContent = shotLabel(el.dataset.count);
-    });
-  });
+  .then(data => { GALLERY = data || {}; });
 
 /* ---------------- lightbox ---------------- */
 const lb = document.getElementById("lightbox");
