@@ -1,7 +1,14 @@
 {
   "doe-mis-deppmis": [],
   "laolandreg": [],
-  "lesmis-emis": [],
+  "lesmis-emis": [
+    "dashboard1.png",
+    "home.png",
+    "home2.png",
+    "lesmis-report.png",
+    "login.png",
+    "moreinfo.png"
+  ],
   "lnsis": [],
   "moes-accounting": [],
   "pmis": [],
@@ -11,6 +18,9 @@
     "dashboard.png",
     "gov-data.png",
     "home.png",
+    "mobile.png",
+    "mobile2.png",
+    "mobile3.png",
     "odsc.png",
     "service.png",
     "survey.png"
