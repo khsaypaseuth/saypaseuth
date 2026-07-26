@@ -91,9 +91,11 @@ function shotLabel(slug) {
 function renderCards() {
   grid.innerHTML = "";
   PROJECTS.forEach((p, i) => {
-    const card = document.createElement("button");
+    const card = document.createElement("article");
     card.className = "project-card reveal";
     card.style.transitionDelay = (i % 3) * 0.07 + "s";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
     card.setAttribute("aria-haspopup", "dialog");
     card.innerHTML = `
       <div class="pc-top">
@@ -104,9 +106,18 @@ function renderCards() {
       <p class="pc-desc">${p.desc}</p>
       <div class="pc-foot">
         <span data-count="${p.slug}">${shotLabel(p.slug)}</span>
-        <span class="pc-view">Open gallery →</span>
+        <span class="pc-cta">
+          ${p.live ? `<a class="pc-live" href="${p.live}" target="_blank" rel="noopener">View system ↗</a>` : ""}
+          <span class="pc-view">Gallery →</span>
+        </span>
       </div>`;
-    card.addEventListener("click", () => openLightbox(p));
+    card.addEventListener("click", e => {
+      if (e.target.closest(".pc-live")) return; // let the live link navigate
+      openLightbox(p);
+    });
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(p); }
+    });
     grid.appendChild(card);
     observeReveal(card);
   });
