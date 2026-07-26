@@ -7,7 +7,7 @@ A self-contained static website — no framework, no build step. Host it anywher
 
 ```
 website/
-├── index.html               company landing page (Saypaseuth Advance Co., Ltd.)
+├── index.html               company landing page (Saypaseuth)
 │                            — "Khamphone Portfolios" button, PIN-gated
 ├── khamphone-resume/
 │   └── index.html           the CV/portfolio page (saypaseuth.com/khamphone-resume/)
