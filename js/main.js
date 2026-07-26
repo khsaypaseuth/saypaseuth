@@ -130,15 +130,16 @@ const lbGrid = document.getElementById("lbGrid");
 const lbStage = document.getElementById("lbStage");
 const lbImg = document.getElementById("lbImg");
 const lbBack = document.getElementById("lbBack");
+const lbShuffle = document.getElementById("lbShuffle");
 const lbPrev = document.getElementById("lbPrev");
 const lbNext = document.getElementById("lbNext");
 const lbCounter = document.getElementById("lbCounter");
 const lbLive = document.getElementById("lbLive");
 
-let current = { project: null, index: 0 };
+let current = { project: null, index: 0, shots: [] };
 
 function openLightbox(project) {
-  current = { project, index: 0 };
+  current = { project, index: 0, shots: [...(GALLERY[project.slug] || [])] };
   lbTitle.textContent = project.name;
   lbMeta.textContent = project.client + " · " + project.funder;
   if (project.live) {
@@ -147,17 +148,18 @@ function openLightbox(project) {
   } else {
     lbLive.classList.add("hidden");
   }
-  const shots = GALLERY[project.slug] || [];
+  const shots = current.shots;
   lbBack.style.display = shots.length ? "" : "none";
+  lbShuffle.style.display = shots.length > 1 ? "" : "none";
+  lb.classList.add("open");
+  lb.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
   if (shots.length === 0) {
     setMode("zoom");
     showImage();
   } else {
     showGrid();
   }
-  lb.classList.add("open");
-  lb.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
 }
 
 function setMode(mode) {
@@ -166,7 +168,7 @@ function setMode(mode) {
 }
 
 function showGrid() {
-  const shots = GALLERY[current.project.slug] || [];
+  const shots = current.shots;
   resetZoom();
   setMode("grid");
   lbCounter.textContent = shots.length + (shots.length === 1 ? " screenshot" : " screenshots");
@@ -174,23 +176,94 @@ function showGrid() {
   shots.forEach((file, i) => {
     const btn = document.createElement("button");
     btn.className = "lb-thumb";
+    btn.dataset.file = file;
     btn.style.animationDelay = Math.min(i * 0.05, 0.5) + "s";
     btn.setAttribute("aria-label", "View screenshot " + (i + 1));
     btn.innerHTML = `
-      <img src="gallery/${current.project.slug}/${encodeURIComponent(file)}" alt="" loading="lazy">
+      <img src="gallery/${current.project.slug}/${encodeURIComponent(file)}" alt="">
       <span class="lb-thumb-no">${i + 1} / ${shots.length}</span>`;
     btn.addEventListener("click", () => {
-      current.index = i;
+      current.index = [...lbGrid.children].indexOf(btn);
       setMode("zoom");
       showImage();
     });
     lbGrid.appendChild(btn);
+    const img = btn.querySelector("img");
+    if (img.complete) sizeThumb(btn);
+    else img.addEventListener("load", () => sizeThumb(btn), { once: true });
   });
   lbGrid.scrollTop = 0;
 }
 
+/* masonry: landscape tiles go wide, every tile spans grid rows to match
+   its natural aspect ratio */
+const GRID_ROW = 10;
+function gridGap() { return parseFloat(getComputedStyle(lbGrid).rowGap) || 14; }
+
+function sizeThumb(btn) {
+  const img = btn.querySelector("img");
+  if (!img.naturalWidth) return;
+  const aspect = img.naturalWidth / img.naturalHeight;
+  const tracks = getComputedStyle(lbGrid).gridTemplateColumns.split(" ").filter(t => t !== "none");
+  const cols = tracks.length;
+  const colW = parseFloat(tracks[0]) || btn.offsetWidth;
+  if (!cols || !colW) return;
+  const gap = gridGap();
+  // rhythm: even with all-landscape sets, every third tile goes double-width
+  // so the collage mixes tile shapes; portrait images always stay single
+  const idx = [...lbGrid.children].indexOf(btn);
+  const wide = cols > 1 && aspect > 1.45 && (idx % 3 === 0 || aspect > 2.4);
+  btn.classList.toggle("wide", wide);
+  const w = wide ? colW * 2 + gap : colW;
+  const h = w / aspect;
+  btn.style.gridRowEnd = "span " + Math.max(1, Math.ceil((h + gap) / (GRID_ROW + gap)));
+}
+
+function resizeAllThumbs() {
+  [...lbGrid.children].forEach(sizeThumb);
+}
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+  if (!lb.classList.contains("open") || !lbPanel.classList.contains("mode-grid")) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(resizeAllThumbs, 150);
+});
+
+/* shuffle with FLIP animation — tiles glide to their new spots */
+function shuffleGrid() {
+  const tiles = [...lbGrid.children];
+  if (tiles.length < 2) return;
+  const first = new Map(tiles.map(t => [t, t.getBoundingClientRect()]));
+  for (let i = tiles.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  }
+  tiles.forEach(t => lbGrid.appendChild(t));
+  current.shots = tiles.map(t => t.dataset.file);
+  tiles.forEach((t, i) => {
+    t.querySelector(".lb-thumb-no").textContent = (i + 1) + " / " + tiles.length;
+  });
+  resizeAllThumbs();
+  if (reduceMotion) return;
+  requestAnimationFrame(() => {
+    tiles.forEach(t => {
+      const a = first.get(t), b = t.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (!dx && !dy) return;
+      t.classList.remove("flip");
+      t.style.transform = `translate(${dx}px, ${dy}px)`;
+      requestAnimationFrame(() => {
+        t.classList.add("flip");
+        t.style.transform = "";
+        t.addEventListener("transitionend", () => t.classList.remove("flip"), { once: true });
+      });
+    });
+  });
+}
+
 function showImage() {
-  const shots = GALLERY[current.project.slug] || [];
+  const shots = current.shots;
   const fig = lbStage.querySelector("figure");
   const empty = lbStage.querySelector(".lb-empty");
   if (empty) empty.remove();
@@ -223,7 +296,7 @@ function showImage() {
 }
 
 function step(delta) {
-  const shots = GALLERY[current.project?.slug] || [];
+  const shots = current.shots;
   const next = current.index + delta;
   if (next < 0 || next >= shots.length) return;
   current.index = next;
@@ -234,6 +307,7 @@ function step(delta) {
 lbPrev.addEventListener("click", () => step(-1));
 lbNext.addEventListener("click", () => step(1));
 lbBack.addEventListener("click", showGrid);
+lbShuffle.addEventListener("click", shuffleGrid);
 
 /* click the large image to magnify; move the cursor to pan */
 function resetZoom() {
@@ -273,7 +347,7 @@ lb.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", c
 document.addEventListener("keydown", e => {
   if (!lb.classList.contains("open")) return;
   const zoomMode = lbPanel.classList.contains("mode-zoom");
-  const shots = GALLERY[current.project?.slug] || [];
+  const shots = current.shots;
   if (e.key === "Escape") {
     if (zoomMode && lbImg.classList.contains("zoomed")) resetZoom();
     else if (zoomMode && shots.length > 0) showGrid();
