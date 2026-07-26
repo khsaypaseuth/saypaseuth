@@ -174,6 +174,12 @@ function showImage() {
   const file = shots[current.index];
   lbImg.src = "gallery/" + current.project.slug + "/" + encodeURIComponent(file);
   lbImg.alt = current.project.name + " — screenshot " + (current.index + 1);
+  if (!reduceMotion && lbImg.animate) {
+    lbImg.animate(
+      [{ opacity: 0, transform: "translateX(14px)" }, { opacity: 1, transform: "none" }],
+      { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+  }
   lbCounter.textContent = (current.index + 1) + " / " + shots.length;
   lbPrev.disabled = current.index === 0;
   lbNext.disabled = current.index === shots.length - 1;
@@ -207,10 +213,13 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------------- scroll reveal ---------------- */
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const io = new IntersectionObserver(
   entries => entries.forEach(en => {
     if (en.isIntersecting) {
       en.target.classList.add("in");
+      if (en.target.id === "heroStats") animateCounters(en.target);
       io.unobserve(en.target);
     }
   }),
@@ -229,5 +238,36 @@ navLinks.querySelectorAll("a").forEach(a =>
 );
 
 document.getElementById("year").textContent = new Date().getFullYear();
+
+/* ---------------- count-up stats ---------------- */
+function animateCounters(container) {
+  container.querySelectorAll("[data-target]").forEach(el => {
+    const target = parseInt(el.dataset.target, 10);
+    const suffix = el.dataset.suffix || "";
+    if (reduceMotion) { el.textContent = target + suffix; return; }
+    const duration = 1300;
+    let start = null;
+    function tick(ts) {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3); // ease-out cubic
+      el.textContent = Math.round(eased * target) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ---------------- donor marquee ---------------- */
+(function buildMarquee() {
+  const names = document.querySelector(".donor-names");
+  if (!names || reduceMotion) return;
+  const track = document.createElement("div");
+  track.className = "donor-track";
+  track.innerHTML = names.innerHTML + names.innerHTML; // two copies for a seamless loop
+  names.innerHTML = "";
+  names.classList.add("marquee");
+  names.appendChild(track);
+})();
 
 renderCards();

@@ -698,6 +698,227 @@ a.contact-link:hover {
 .lb-live:hover { text-decoration: underline; }
 .lb-live.hidden { display: none; }
 
+/* ================================================================
+   Icons & motion graphics
+   ================================================================ */
+
+/* ---- solid one-colour icons ---- */
+.sk-icon, .cl-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: 0 0 44px;
+}
+.sk-icon {
+  background: rgba(176, 133, 44, 0.12);
+  color: var(--gold);
+  margin-bottom: 0.9rem;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s;
+}
+.sk-icon svg { width: 22px; height: 22px; }
+.skill-card:hover .sk-icon {
+  transform: translateY(-3px) scale(1.08);
+  background: rgba(176, 133, 44, 0.2);
+}
+.cl-icon {
+  background: rgba(217, 178, 95, 0.14);
+  color: var(--gold-2);
+}
+.cl-icon svg { width: 20px; height: 20px; }
+.contact-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+}
+.contact-link .cl-text { display: block; }
+.contact-link .cl-text .mono { display: block; margin-bottom: 0.3rem; }
+a.contact-link:hover .cl-icon { animation: iconNudge 0.5s ease; }
+@keyframes iconNudge {
+  30% { transform: scale(1.12) rotate(-6deg); }
+  60% { transform: scale(1.05) rotate(4deg); }
+}
+
+/* ---- animated gold rules (draw in on reveal) ---- */
+.kicker::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.in .kicker::before, .reveal.in.kicker::before { transform: scaleX(1); }
+.sec-no::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.section-head.in .sec-no::after { transform: scaleX(1); }
+.skill-card h3::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.skill-card.in h3::after { transform: scaleX(1); }
+
+/* ---- staggered card reveals ---- */
+.skills-grid .skill-card:nth-child(4n+2) { transition-delay: 0.08s; }
+.skills-grid .skill-card:nth-child(4n+3) { transition-delay: 0.16s; }
+.skills-grid .skill-card:nth-child(4n+4) { transition-delay: 0.24s; }
+.hero-stats .stat { opacity: 0; transform: translateY(14px); transition: opacity 0.6s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.hero-stats.in .stat { opacity: 1; transform: none; }
+.hero-stats.in .stat:nth-child(2) { transition-delay: 0.08s; }
+.hero-stats.in .stat:nth-child(3) { transition-delay: 0.16s; }
+.hero-stats.in .stat:nth-child(4) { transition-delay: 0.24s; }
+.hero-stats.in .stat:nth-child(5) { transition-delay: 0.32s; }
+
+/* ---- hero floating figures ---- */
+.hero { position: relative; }
+.hero-deco { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.hero-deco span { position: absolute; display: block; }
+.deco-ring {
+  width: 340px; height: 340px;
+  border: 1px solid rgba(176, 133, 44, 0.35);
+  border-radius: 50%;
+  top: -60px; right: -80px;
+  animation: floatY 14s ease-in-out infinite alternate;
+}
+.deco-circle {
+  width: 90px; height: 90px;
+  background: rgba(176, 133, 44, 0.1);
+  border-radius: 50%;
+  top: 58%; left: 44%;
+  animation: floatY 11s 1s ease-in-out infinite alternate-reverse;
+}
+.deco-square {
+  width: 120px; height: 120px;
+  border: 1px solid rgba(27, 42, 58, 0.14);
+  bottom: 8%; left: -46px;
+  transform: rotate(18deg);
+  animation: spinSlow 46s linear infinite;
+}
+.deco-dot {
+  width: 14px; height: 14px;
+  background: var(--gold-2);
+  border-radius: 50%;
+  top: 16%; left: 38%;
+  animation: floatY 9s 0.5s ease-in-out infinite alternate;
+}
+@keyframes floatY {
+  from { transform: translateY(-14px); }
+  to   { transform: translateY(14px); }
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ---- scroll hint ---- */
+.scroll-hint {
+  margin: 2.6rem auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink-2);
+  opacity: 0.75;
+}
+.scroll-line {
+  width: 1px;
+  height: 46px;
+  background: var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.scroll-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -30%;
+  width: 100%;
+  height: 30%;
+  background: var(--gold);
+  animation: scrollDrop 2s cubic-bezier(0.4, 0, 0.4, 1) infinite;
+}
+@keyframes scrollDrop {
+  0%   { top: -30%; }
+  70%, 100% { top: 105%; }
+}
+
+/* ---- donor marquee ---- */
+.donor-names.marquee {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow: hidden;
+  gap: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.donor-track {
+  display: flex;
+  gap: 2.8rem;
+  padding-right: 2.8rem;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+}
+.donor-track span { white-space: nowrap; }
+.donor-names.marquee:hover .donor-track { animation-play-state: paused; }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ---- timeline dot ripple ---- */
+.tl-item::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  opacity: 0;
+  pointer-events: none;
+}
+.tl-item.in::after { animation: ripple 1s 0.25s ease-out; }
+@keyframes ripple {
+  0%   { opacity: 0.8; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+
+/* ---- micro-interactions ---- */
+.pc-view { transition: transform 0.25s ease; }
+.project-card:hover .pc-view { transform: translateX(5px); }
+.nav-links a:not(.nav-cta) { position: relative; }
+.nav-links a:not(.nav-cta)::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -4px;
+  width: 100%; height: 1.5px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-links a:not(.nav-cta):hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.photo-frame img { transition: transform 4s cubic-bezier(0.22, 1, 0.36, 1); }
+.hero-photo:hover .photo-frame img { transform: scale(1.035); }
+
+/* ---- reduced motion: switch decorative animation off ---- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-deco span, .scroll-line::after, .donor-track, .tl-item.in::after,
+  a.contact-link:hover .cl-icon { animation: none; }
+  .kicker::before, .sec-no::after, .skill-card h3::after { transform: scaleX(1); transition: none; }
+  .hero-stats .stat { opacity: 1; transform: none; transition: none; }
+  .donor-names.marquee { flex-wrap: wrap; justify-content: center; -webkit-mask-image: none; mask-image: none; }
+  .donor-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
+}
+
 /* ---------------- Responsive ---------------- */
 @media (max-width: 960px) {
   .hero-inner { grid-template-columns: 1fr; gap: 3rem; }
@@ -741,4 +962,6 @@ a.contact-link:hover {
   .stat:nth-child(3) { border-top: 1px solid var(--line); }
   .lb-panel { margin: 0; height: 100vh; border-radius: 0; }
   .lb-stage { padding: 0.8rem 3rem; }
+  .deco-ring, .deco-square { display: none; }
+  .scroll-hint { display: none; }
 }
