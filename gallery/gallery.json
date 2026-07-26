@@ -5,7 +5,16 @@
   "lnsis": [],
   "moes-accounting": [],
   "pmis": [],
-  "smart-odsc": [],
+  "smart-odsc": [
+    "calendar.png",
+    "dashboard-odsc.png",
+    "dashboard.png",
+    "gov-data.png",
+    "home.png",
+    "odsc.png",
+    "service.png",
+    "survey.png"
+  ],
   "state-land": [],
   "tvet-mis": []
 }

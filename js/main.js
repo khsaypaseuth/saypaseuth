@@ -123,10 +123,13 @@ fetch("gallery/gallery.json")
 
 /* ---------------- lightbox ---------------- */
 const lb = document.getElementById("lightbox");
+const lbPanel = lb.querySelector(".lb-panel");
 const lbTitle = document.getElementById("lbTitle");
 const lbMeta = document.getElementById("lbMeta");
+const lbGrid = document.getElementById("lbGrid");
 const lbStage = document.getElementById("lbStage");
 const lbImg = document.getElementById("lbImg");
+const lbBack = document.getElementById("lbBack");
 const lbPrev = document.getElementById("lbPrev");
 const lbNext = document.getElementById("lbNext");
 const lbCounter = document.getElementById("lbCounter");
@@ -144,10 +147,46 @@ function openLightbox(project) {
   } else {
     lbLive.classList.add("hidden");
   }
-  showImage();
+  const shots = GALLERY[project.slug] || [];
+  lbBack.style.display = shots.length ? "" : "none";
+  if (shots.length === 0) {
+    setMode("zoom");
+    showImage();
+  } else {
+    showGrid();
+  }
   lb.classList.add("open");
   lb.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
+}
+
+function setMode(mode) {
+  lbPanel.classList.toggle("mode-grid", mode === "grid");
+  lbPanel.classList.toggle("mode-zoom", mode === "zoom");
+}
+
+function showGrid() {
+  const shots = GALLERY[current.project.slug] || [];
+  resetZoom();
+  setMode("grid");
+  lbCounter.textContent = shots.length + (shots.length === 1 ? " screenshot" : " screenshots");
+  lbGrid.innerHTML = "";
+  shots.forEach((file, i) => {
+    const btn = document.createElement("button");
+    btn.className = "lb-thumb";
+    btn.style.animationDelay = Math.min(i * 0.05, 0.5) + "s";
+    btn.setAttribute("aria-label", "View screenshot " + (i + 1));
+    btn.innerHTML = `
+      <img src="gallery/${current.project.slug}/${encodeURIComponent(file)}" alt="" loading="lazy">
+      <span class="lb-thumb-no">${i + 1} / ${shots.length}</span>`;
+    btn.addEventListener("click", () => {
+      current.index = i;
+      setMode("zoom");
+      showImage();
+    });
+    lbGrid.appendChild(btn);
+  });
+  lbGrid.scrollTop = 0;
 }
 
 function showImage() {
@@ -188,16 +227,44 @@ function step(delta) {
   const next = current.index + delta;
   if (next < 0 || next >= shots.length) return;
   current.index = next;
+  resetZoom();
   showImage();
 }
 
 lbPrev.addEventListener("click", () => step(-1));
 lbNext.addEventListener("click", () => step(1));
+lbBack.addEventListener("click", showGrid);
+
+/* click the large image to magnify; move the cursor to pan */
+function resetZoom() {
+  lbImg.classList.remove("zoomed");
+  lbImg.style.transformOrigin = "";
+}
+
+lbImg.addEventListener("click", e => {
+  if (!lbImg.classList.contains("zoomed")) {
+    const r = lbImg.getBoundingClientRect();
+    lbImg.style.transformOrigin =
+      ((e.clientX - r.left) / r.width) * 100 + "% " + ((e.clientY - r.top) / r.height) * 100 + "%";
+    lbImg.classList.add("zoomed");
+  } else {
+    resetZoom();
+  }
+});
+
+lbImg.addEventListener("mousemove", e => {
+  if (!lbImg.classList.contains("zoomed")) return;
+  const r = lbStage.getBoundingClientRect();
+  lbImg.style.transformOrigin =
+    Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)) + "% " +
+    Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100)) + "%";
+});
 
 function closeLightbox() {
   lb.classList.remove("open");
   lb.setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
+  resetZoom();
   lbImg.src = "";
 }
 
@@ -205,9 +272,15 @@ lb.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", c
 
 document.addEventListener("keydown", e => {
   if (!lb.classList.contains("open")) return;
-  if (e.key === "Escape") closeLightbox();
-  if (e.key === "ArrowLeft") step(-1);
-  if (e.key === "ArrowRight") step(1);
+  const zoomMode = lbPanel.classList.contains("mode-zoom");
+  const shots = GALLERY[current.project?.slug] || [];
+  if (e.key === "Escape") {
+    if (zoomMode && lbImg.classList.contains("zoomed")) resetZoom();
+    else if (zoomMode && shots.length > 0) showGrid();
+    else closeLightbox();
+  }
+  if (zoomMode && e.key === "ArrowLeft") step(-1);
+  if (zoomMode && e.key === "ArrowRight") step(1);
 });
 
 /* ---------------- scroll reveal ---------------- */
