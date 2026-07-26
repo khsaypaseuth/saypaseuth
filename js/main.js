@@ -88,6 +88,7 @@ function renderCards() {
   PROJECTS.forEach((p, i) => {
     const card = document.createElement("article");
     card.className = "project-card reveal";
+    card.dataset.slug = p.slug;
     card.style.transitionDelay = (i % 3) * 0.07 + "s";
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
@@ -105,13 +106,37 @@ function renderCards() {
       </div>`;
     card.addEventListener("click", e => {
       if (e.target.closest(".pc-live")) return; // let the live link navigate
+      if (!(GALLERY[p.slug] || []).length) return;
       openLightbox(p);
     });
     card.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(p); }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if ((GALLERY[p.slug] || []).length) openLightbox(p);
+      }
     });
     grid.appendChild(card);
     observeReveal(card);
+  });
+  updateCardActions();
+}
+
+/* hide the Gallery action on projects that have no screenshots yet */
+function updateCardActions() {
+  document.querySelectorAll(".project-card").forEach(card => {
+    const p = PROJECTS.find(x => x.slug === card.dataset.slug);
+    const empty = !(GALLERY[card.dataset.slug] || []).length;
+    card.classList.toggle("no-gallery", empty);
+    card.classList.toggle("no-live", !p.live);
+    if (empty) {
+      card.removeAttribute("role");
+      card.removeAttribute("tabindex");
+      card.removeAttribute("aria-haspopup");
+    } else {
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("aria-haspopup", "dialog");
+    }
   });
 }
 
@@ -119,7 +144,10 @@ function renderCards() {
 fetch("gallery/gallery.json")
   .then(r => (r.ok ? r.json() : {}))
   .catch(() => ({}))
-  .then(data => { GALLERY = data || {}; });
+  .then(data => {
+    GALLERY = data || {};
+    updateCardActions();
+  });
 
 /* ---------------- lightbox ---------------- */
 const lb = document.getElementById("lightbox");

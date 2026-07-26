@@ -1,5 +1,14 @@
 {
-  "doe-mis-deppmis": [],
+  "doe-mis-deppmis": [
+    "data.png",
+    "digitalCertificate.png",
+    "input.png",
+    "list.png",
+    "login.png",
+    "main.png",
+    "report.png",
+    "upload.png"
+  ],
   "laolandreg": [],
   "lesmis-emis": [
     "dashboard1.png",
@@ -9,7 +18,21 @@
     "login.png",
     "moreinfo.png"
   ],
-  "lnsis": [],
+  "lnsis": [
+    "assignroles.png",
+    "contact.png",
+    "dark.png",
+    "dashboard.png",
+    "data.png",
+    "lnsisweb.png",
+    "login.png",
+    "mobile.png",
+    "report.png",
+    "reportm.png",
+    "standard.png",
+    "submission.png",
+    "system.png"
+  ],
   "moes-accounting": [],
   "pmis": [],
   "smart-odsc": [
@@ -26,5 +49,19 @@
     "survey.png"
   ],
   "state-land": [],
-  "tvet-mis": []
+  "tvet-mis": [
+    "backup.png",
+    "dashboard-w.png",
+    "fos.png",
+    "jobs.png",
+    "login-mm.png",
+    "login-w.png",
+    "m-institution.png",
+    "m-report.png",
+    "news.png",
+    "report.png",
+    "student.png",
+    "studentlis.png",
+    "w-home.png"
+  ]
 }

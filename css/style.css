@@ -448,6 +448,9 @@ body {
   color: var(--ink-deep);
   transform: translateY(-1px);
 }
+.project-card.no-gallery { cursor: default; }
+.project-card.no-gallery .pc-view { display: none; }
+.project-card.no-gallery.no-live .pc-foot { display: none; }
 
 /* ---------------- Timeline ---------------- */
 .timeline { position: relative; }
