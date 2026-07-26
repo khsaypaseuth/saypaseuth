@@ -7,23 +7,26 @@ A self-contained static website — no framework, no build step. Host it anywher
 
 ```
 website/
-├── index.html          the whole site
-├── css/style.css       styles
-├── js/main.js          project data, gallery lightbox, animations
-├── assets/             photo and images
-├── gallery/            one subfolder per portfolio project
-│   ├── gallery.json    generated manifest — do not edit by hand
-│   ├── tvet-mis/
-│   ├── lesmis-emis/
-│   ├── smart-odsc/
-│   ├── doe-mis-deppmis/
-│   ├── lnsis/
-│   ├── moes-accounting/
-│   ├── pmis/
-│   ├── laolandreg/
-│   └── state-land/
-└── build-gallery.js    regenerates gallery.json
+├── index.html               company landing page (Saypaseuth Advance Co., Ltd.)
+│                            — "Khamphone Portfolios" button, PIN-gated
+├── khamphone-resume/
+│   └── index.html           the CV/portfolio page (saypaseuth.com/khamphone-resume/)
+├── css/style.css            styles (both pages)
+├── js/main.js               resume page: project data, gallery lightbox, animations
+├── assets/                  photo, donor logos
+├── gallery/                 one subfolder per portfolio project
+│   ├── gallery.json         generated manifest — do not edit by hand
+│   ├── tvet-mis/ …          (9 project folders)
+└── build-gallery.js         regenerates gallery.json
 ```
+
+## Portfolio PIN
+
+The "Khamphone Portfolios" button on the landing page asks for a PIN
+(set in the inline script at the bottom of `index.html`, currently 6868).
+This is a light client-side gate to deter casual visitors — it is NOT
+real security: the resume page and images are still publicly reachable
+by anyone who knows the direct URLs.
 
 ## Adding screenshots to the portfolio
 

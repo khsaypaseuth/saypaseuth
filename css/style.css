@@ -560,6 +560,178 @@ body {
 }
 .edu-item p { font-size: 0.9rem; color: var(--ink-2); }
 
+/* ---------------- Referees ---------------- */
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2rem;
+}
+.ref-card {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1.5rem 1.5rem 1.4rem;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.ref-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -18px rgba(20, 32, 45, 0.35);
+}
+.ref-card h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.15rem;
+}
+.ref-role {
+  color: var(--gold);
+  margin: 0.4rem 0 0.9rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px dashed var(--line);
+}
+.ref-contacts { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.88rem; }
+.ref-contacts a { color: var(--ink); text-decoration: none; word-break: break-all; }
+.ref-contacts a:hover { color: var(--gold); text-decoration: underline; }
+.ref-contacts span { color: var(--ink-2); }
+
+/* ---------------- Company landing page ---------------- */
+.landing {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.landing-main {
+  flex: 1;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 5rem 1.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+}
+.landing-main h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+}
+.landing-main h1 em { font-style: italic; font-weight: 300; color: var(--gold); }
+.landing-sub {
+  margin: 1.4rem auto 0;
+  max-width: 44rem;
+  color: var(--ink-2);
+  font-size: 1.08rem;
+}
+.landing .kicker::before { display: none; }
+.landing .kicker { letter-spacing: 0.26em; }
+.landing-pillars {
+  margin: 3.2rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem;
+  max-width: 56rem;
+  width: 100%;
+}
+.pillar {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1.3rem 1.2rem;
+  background: rgba(255, 255, 255, 0.5);
+}
+.pillar h3 { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin-bottom: 0.4rem; }
+.pillar p { font-size: 0.85rem; color: var(--ink-2); line-height: 1.6; }
+.landing-actions {
+  margin-top: 3rem;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.landing-foot {
+  border-top: 1px solid var(--line);
+  padding: 1.4rem 1.5rem;
+  display: flex;
+  justify-content: center;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.landing-foot a { color: var(--ink-2); text-decoration: none; }
+.landing-foot a:hover { color: var(--gold); }
+
+/* PIN modal */
+.pin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.pin-modal.open { display: flex; }
+.pin-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 22, 30, 0.7);
+  backdrop-filter: blur(5px);
+}
+.pin-box {
+  position: relative;
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 2.4rem 2.6rem 2.2rem;
+  text-align: center;
+  box-shadow: 0 40px 90px -20px rgba(0, 0, 0, 0.55);
+  animation: lbIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: 92vw;
+}
+.pin-box h3 { font-family: var(--serif); font-weight: 500; font-size: 1.5rem; }
+.pin-box p { color: var(--ink-2); font-size: 0.9rem; margin-top: 0.4rem; }
+.pin-input {
+  margin: 1.5rem auto 0;
+  display: block;
+  width: 11rem;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 1.7rem;
+  letter-spacing: 0.6em;
+  padding: 0.6rem 0 0.6rem 0.6em;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, transform 0.1s;
+}
+.pin-input:focus { border-color: var(--gold); }
+.pin-box.error .pin-input {
+  border-color: #b3392f;
+  animation: pinShake 0.4s;
+}
+.pin-error {
+  color: #b3392f;
+  font-size: 0.82rem;
+  margin-top: 0.7rem;
+  visibility: hidden;
+}
+.pin-box.error .pin-error { visibility: visible; }
+@keyframes pinShake {
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+.pin-actions { margin-top: 1.5rem; display: flex; gap: 0.8rem; justify-content: center; }
+
+@media (max-width: 960px) {
+  .ref-grid { grid-template-columns: repeat(2, 1fr); }
+  .landing-pillars { grid-template-columns: 1fr; max-width: 26rem; }
+}
+@media (max-width: 680px) {
+  .ref-grid { grid-template-columns: 1fr; }
+}
+
 /* ---------------- Contact ---------------- */
 .contact {
   background: var(--ink-deep);

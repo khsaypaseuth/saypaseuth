@@ -141,7 +141,7 @@ function updateCardActions() {
 }
 
 /* ---------------- gallery manifest ---------------- */
-fetch("gallery/gallery.json")
+fetch("/gallery/gallery.json")
   .then(r => (r.ok ? r.json() : {}))
   .catch(() => ({}))
   .then(data => {
@@ -208,7 +208,7 @@ function showGrid() {
     btn.style.animationDelay = Math.min(i * 0.05, 0.5) + "s";
     btn.setAttribute("aria-label", "View screenshot " + (i + 1));
     btn.innerHTML = `
-      <img src="gallery/${current.project.slug}/${encodeURIComponent(file)}" alt="">
+      <img src="/gallery/${current.project.slug}/${encodeURIComponent(file)}" alt="">
       <span class="lb-thumb-no">${i + 1} / ${shots.length}</span>`;
     btn.addEventListener("click", () => {
       current.index = [...lbGrid.children].indexOf(btn);
@@ -310,7 +310,7 @@ function showImage() {
 
   fig.style.display = "flex";
   const file = shots[current.index];
-  lbImg.src = "gallery/" + current.project.slug + "/" + encodeURIComponent(file);
+  lbImg.src = "/gallery/" + current.project.slug + "/" + encodeURIComponent(file);
   lbImg.alt = current.project.name + " — screenshot " + (current.index + 1);
   if (!reduceMotion && lbImg.animate) {
     lbImg.animate(
